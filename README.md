@@ -150,7 +150,11 @@ A reaction says: when this event happens, issue this command. It is how the syst
 
 Example: when an invoice is issued, issue Post Entry for the receivable.
 
-A reaction is for what follows from a fact, not for a part of the same fact. Events that must be true together come from one command. Example: Close Period produces Period Closed for one period and Period Opened for the next.
+A reaction is for what follows from a fact, not for a part of the same fact. Events that are one fact come from one command. Example: Close Period produces Period Closed for one period and Period Opened for the next.
+
+The test: if the second part stopped existing, would the command still make sense by itself? If it would, the second part follows from the fact and is a reaction. If it would not, both are one fact.
+
+A fact and what follows from it are recorded together or not at all. An invariant that would be true only when the chain has ended cannot be declared.
 
 A chain of reactions must end. No chain may lead back to the event that started it.
 
