@@ -12,16 +12,12 @@ The language does not exist yet. Until it does, this repository holds only the m
 
 ## Writing the README
 
+- Everything in this repository is in English.
 - No code. Only markdown, with simple definitions, tables and examples in plain sentences.
 - Every example comes from accounting, unless accounting has no case for it.
 - Write only what is true now. No history and no reasons: git keeps the history, and the reasons are in this file.
 - Say each thing in one place and link to it from the others.
 - The README stays a draft until the owner says otherwise.
-
-## Language
-
-- English: the README, this file, commit messages and pull requests.
-- Brazilian Portuguese: talking to the owner. Use plain language, and when something is the owner's to decide, give a recommendation with it.
 
 ## Settled decisions
 
