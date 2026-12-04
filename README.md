@@ -42,7 +42,7 @@ Every definition below relies on this guarantee. A system that cannot give it ne
 | **Reaction** | A rule that issues a command when an event happens. |
 | **Effect** | Something done outside the system because an event happened. Example: sending a statement by email. |
 
-How they connect: an Actor issues a Command. Invariants judge it against the State. If it passes, Events are added to the Log, and Projections update the State. Reactions answer those Events with more Commands. All of this is one transaction. After it, Queries read the new State, and Effects reach the outside.
+How they connect: an Actor issues a Command. It produces Events, and Projections update the State. Reactions answer those Events with more Commands. Invariants then judge the result: if one is false, nothing is recorded, and otherwise the Events are added to the Log. All of this is one transaction. After it, Queries read the new State, and Effects reach the outside.
 
 ## Event
 
@@ -92,9 +92,11 @@ Here actor has nothing to do with the actor model of concurrent programming.
 An invariant is a statement that every transaction must leave true. It speaks of the State and of the events the transaction records.
 
 - It is declared once, on its own. It belongs to no command.
-- It is checked for every command, inside the transaction, including each command issued by a [reaction](#reaction). No command in a chain is decided against a State that breaks an invariant.
-- If a command would leave it false, the command is rejected and nothing is recorded.
+- It is checked once, at the end of the transaction, after every command of the chain has produced its events.
+- If it is false, the whole transaction is rejected and nothing is recorded.
 - It may read any part of the State, across any number of streams, and the events being recorded, including their actor.
+
+Inside a transaction an invariant may be false for a moment. Nothing outside the transaction ever sees that.
 
 Because of the guarantee, nothing can change between the check and the recording of the events.
 
@@ -102,6 +104,7 @@ Examples:
 
 - Debits equal credits in every entry.
 - No entry is recorded in a period after that period was closed.
+- Every issued invoice has an entry for its receivable.
 - A period is closed only by an accountant.
 
 ## State and projection
@@ -145,7 +148,7 @@ A query sees the State as of one position of the log. It never sees half of a tr
 A reaction says: when this event happens, issue this command. It is how the system acts without a human.
 
 - The actor of the command is the automation.
-- The command is decided like any other. If it is rejected, the whole transaction fails: the command that started the chain is rejected too, and nothing is recorded.
+- Its events are judged with the rest of the transaction. If an invariant is false at the end, the whole chain is rejected, including the command that started it.
 - It runs inside the transaction of the event that caused it. If that transaction fails, the reaction never happened.
 
 Example: when an invoice is issued, issue Post Entry for the receivable.
@@ -154,7 +157,7 @@ A reaction is for what follows from a fact, not for a part of the same fact. Eve
 
 The test: if the second part stopped existing, would the command still make sense by itself? If it would, the second part follows from the fact and is a reaction. If it would not, both are one fact.
 
-A fact and what follows from it are recorded together or not at all. An invariant that would be true only when the chain has ended cannot be declared.
+A fact and what follows from it are recorded together or not at all. An invariant may be declared over the two.
 
 A chain of reactions must end. No chain may lead back to the event that started it.
 
