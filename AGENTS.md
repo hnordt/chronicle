@@ -14,7 +14,8 @@ The language does not exist yet. Until it does, this repository holds only the m
 
 - No code. Only markdown, with simple definitions, tables and examples in plain sentences.
 - Every example comes from accounting, unless accounting has no case for it.
-- Write only what is true now. No history and no reasons: git keeps the history, and the reasons are in this file.
+- Write only what is true now. No history: git keeps it.
+- Reasons appear only in the tables under "Where this departs from event sourcing". Every other reason is in this file.
 - Say each thing in one place and link to it from the others.
 - The README stays a draft until the owner says otherwise.
 
@@ -26,9 +27,9 @@ Do not reopen these as part of other work. Changing one is the purpose of its ow
 | --- | --- |
 | Everything a command causes happens in one synchronous transaction. | It is the owner's premise for the system, not an implementation choice. Do not propose aggregates as boundaries, sagas or eventual consistency. |
 | The metamodel is heavily inspired by event sourcing and departs from it openly. | Event sourcing is a way of storing facts, not a language for modeling a business, so being faithful to it would leave gaps or force names. |
-| A connection between things is a stream of its own, and how many is an invariant. | A connection must belong to neither of the things it connects. An Association concept with roles and multiplicities was tried and dropped for this simpler form. |
+| A connection between things is a stream of its own, and how many is an invariant. | See [Concepts event sourcing does not have](README.md#concepts-event-sourcing-does-not-have). An Association concept with roles and multiplicities was tried and dropped for this simpler form. |
 | A connection is never a property of one of its ends, and never built by one constructor with many parameters. | The first creates a dependency between parent and child. The second reads like a function with many branches, which the metamodel exists to avoid. |
-| Actor is a concept, although event sourcing treats it as data attached to a command. | Invariants and reactions refer to who acts, and a human, an AI, an automation and the clock all act. |
+| Actor is a concept, although event sourcing treats it as data attached to a command. | See [Concepts event sourcing does not have](README.md#concepts-event-sourcing-does-not-have). |
 | KerML and SysML v2 are sources of ideas only. The metamodel does not conform to them, and the meta-metamodel (M3) is not defined. | Defining M3 would commit every future concept to another language's vocabulary. The MOF levels were removed for the same reason. |
 
 ## Changing the metamodel
