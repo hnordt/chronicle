@@ -55,7 +55,7 @@ Every event:
 - belongs to exactly one stream;
 - has a position in the log, and no two events share one;
 - carries its data: values, and the identities of other streams it refers to;
-- records the actor and the two moments described under [Time](#time);
+- records the actor and the moment it was recorded, described under [Time](#time);
 - is never changed or removed.
 
 A mistake is corrected by a new event. Example: a wrong entry is not edited, it is reversed by another entry.
@@ -206,14 +206,13 @@ A role granted to a user is not a list inside the user. It is a grant, with its 
 
 ## Time
 
-Every event has two moments.
+Every event is recorded at a moment. The system gives it, inside the transaction, and no command's data can set it.
 
-| Moment | Who gives it | May be in the past |
-| --- | --- | --- |
-| **Occurred at** | The actor, as data of the command | Yes |
-| **Recorded at** | The system, inside the transaction | No |
+When a fact happened in the world is data of the event. Only the events that need it declare it, each under the name it has in the domain. Example: Entry Posted carries an entry date, so an entry dated December 31 may be recorded on January 5.
 
-Example: an entry dated December 31 and recorded on January 5.
+- The order of events is their position in the log, never a date. An entry dated in the past is a new event at the end of the log.
+- An invariant about when a fact happened reads the date the event carries. Example: the invariant about closed periods reads the entry date.
+- A projection or a query that depends on time says which one it reads. The balance on December 31 reads the entry date. What was known on December 31 reads the moment of recording.
 
 A moment arriving is an event like any other. The clock is an actor that issues a command when a moment arrives, and reactions take it from there.
 
@@ -226,7 +225,6 @@ A moment arriving is an event like any other. The clock is an actor that issues 
 | Actor | Data attached to a command or an event, such as a user id | Authorizations, invariants and reactions refer to who acts, and a human, an AI, an automation and the clock all act. |
 | Authorization | Left to the application around the model | Who may ask is part of the business. It also covers queries, which no invariant can reject, and it is checked only at the entry. |
 | Query | Comes from CQRS, which usually goes along with event sourcing | It is the reading side of the model, as Command is the writing side. |
-| The two moments of an event | Usually one timestamp | Accounting dates a fact apart from when it was recorded. |
 | A connection as a stream | Left to each model | A connection must belong to neither of the things it connects. |
 
 ### Names that differ
@@ -277,7 +275,6 @@ A model is complete when:
 
 - Whether a rejected command is recorded.
 - How an old event is read after the model changes.
-- Which of the two moments an invariant is judged against.
 - A fact that happened outside the system and cannot be rejected.
 
 ## Background
