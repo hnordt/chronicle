@@ -9,10 +9,10 @@ It has three parts:
 | Part | What it says |
 | --- | --- |
 | [Metamodel](metamodel.md) | Which concepts a model is made of, and what they mean. |
-| [DSL](dsl.md) | The language a model is written in. What is declared in it is derived into the concepts of the metamodel. |
-| [Runtime](runtime.md) | What the system that runs a model must guarantee. |
+| [DSL](dsl.md) | An optional language a model may be written in. What is declared in it is derived into the concepts of the metamodel. |
+| [Runtime](runtime.md) | The constructs a model is built with, and what the system that runs it must guarantee. |
 
-A model is written in the DSL, means what the metamodel says, and holds only on a runtime that gives the guarantees.
+A model is built with the constructs of the runtime: by hand, as code, or derived from the DSL. Either way it means what the metamodel says, and the runtime gives it the guarantees.
 
 ## From a model to a running system
 
@@ -25,6 +25,8 @@ A model is written in the DSL, means what the metamodel says, and holds only on 
 | Execute | Runtime | The transaction, with its guarantees | [The guarantee](runtime.md#the-guarantee) |
 | Plan | Runtime | What a command would cause, without recording it | [Plan](runtime.md#plan) |
 | Explain | Runtime | Why a command had its outcome | [Explain](runtime.md#explain) |
+
+The stages of the DSL apply only to a model written in it. A model built by hand begins at the runtime.
 
 The derived model is the boundary between the two parts: the DSL ends at it and the runtime begins at it.
 

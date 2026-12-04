@@ -1,8 +1,16 @@
 # DSL
 
-The DSL is the language a model is written in. It is built on the [metamodel](metamodel.md) and is one of the three parts described in the [README](README.md).
+The DSL is an optional language a model may be written in. A model may also be built by hand, with the [constructs](runtime.md#constructs) of the runtime. The DSL is built on the [metamodel](metamodel.md) and is one of the three parts described in the [README](README.md).
 
 The language is not defined yet. This document says how it relates to the metamodel.
+
+## What the DSL adds
+
+A model built by hand is code, and the runtime cannot read what code does. A model written in the DSL is data, and that is what the DSL adds:
+
+- It can be [parsed](#parse), [checked](#check) and [explained](#explain) before it runs.
+- It can be stored, compared with another version and sent.
+- What is derived from it keeps [what the code must keep](runtime.md#what-the-code-must-keep), because the derivation writes that code and no author does.
 
 ## Notation
 
@@ -36,7 +44,7 @@ The model is parsed against the schema of the language, which is written with Zo
 
 ### Derive
 
-Every declaration is derived into the concepts of the metamodel. The result is the derived model, the intermediate representation (IR) of the model. It is data too, and it is complete before anything runs.
+Every declaration is derived into the concepts of the metamodel. The result is the derived model, the intermediate representation (IR) of the model. It is data too, and it is complete before anything runs. It is made of the same [constructs](runtime.md#constructs) a model built by hand uses, and of nothing else.
 
 The derived model is where the language ends. The [runtime](runtime.md) runs it and never sees Entity or Association.
 
