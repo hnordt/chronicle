@@ -6,7 +6,7 @@ These rules hold for people and for agents. "The owner" is the owner of this rep
 
 ## What this repository is for
 
-This repository defines three things: a metamodel for describing event-sourced business domains, a language (a DSL) built on it, and what the runtime must guarantee. The language will be written in TypeScript, with TypeScript as its notation and its tests run with Bun. Accounting is the domain used to work it out.
+This repository is Chronicle. It defines three things: a metamodel for describing event-sourced business domains, a language (a DSL) built on it, and what the runtime must guarantee. The language will be written in TypeScript, with TypeScript as its notation and its tests run with Bun. Accounting is the domain used to work it out.
 
 The language does not exist yet. Until it does, this repository holds only text, and [dsl.md](dsl.md) says only how the language relates to the metamodel.
 

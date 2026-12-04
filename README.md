@@ -1,6 +1,6 @@
-# Metamodel
+# Chronicle
 
-This repository defines a draft way to describe and run event-sourced business domains, using accounting as a model.
+Chronicle is a draft way to describe and run event-sourced business domains, using accounting as a model.
 
 > **Status: draft.** The concepts and definitions here are still being worked out and will change.
 
