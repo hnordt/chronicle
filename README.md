@@ -145,7 +145,7 @@ A query sees the State as of one position of the log. It never sees half of a tr
 A reaction says: when this event happens, issue this command. It is how the system acts without a human.
 
 - The actor of the command is the automation.
-- The command is decided like any other. It may be rejected.
+- The command is decided like any other. If it is rejected, the whole transaction fails: the command that started the chain is rejected too, and nothing is recorded.
 - It runs inside the transaction of the event that caused it. If that transaction fails, the reaction never happened.
 
 Example: when an invoice is issued, issue Post Entry for the receivable.
