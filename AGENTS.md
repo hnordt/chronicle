@@ -6,7 +6,7 @@ These rules hold for people and for agents. "The owner" is the owner of this rep
 
 ## What this repository is for
 
-This repository is Chronicle. It defines three things: a metamodel for describing event-sourced business domains, a language (a DSL) built on it, and what the runtime must guarantee. The language will be written in TypeScript, with TypeScript as its notation and its tests run with Bun. Accounting is the domain used to work it out.
+This repository is Chronicle. It defines three things: a metamodel for describing event-sourced business domains, a language (a DSL) built on it, and what the runtime must guarantee. A model in the language is data that can be serialized as JSON, parsed with Zod. The implementation will be written in TypeScript, with its tests run with Bun. Accounting is the domain used to work it out.
 
 The language does not exist yet. Until it does, this repository holds only text, and [dsl.md](dsl.md) says only how the language relates to the metamodel.
 
@@ -37,6 +37,7 @@ Do not reopen these as part of other work. Changing one is the purpose of its ow
 | An event has one moment of its own: when it was recorded, given by the system. When a fact happened is data of the event, declared only by the events that need it and named as the domain names it. | For most events the two coincide, so a second moment on every event is noise, or a copy of the recording moment that claims knowledge nobody gave. Accounting often needs several dates for one fact, such as document, accrual and settlement, and one general "occurred at" cannot hold them. Under the guarantee there is no delay between a command and its recording to account for. The recording moment stays on every event because audit needs it and nobody may choose it. |
 | In the language, streams, projections, queries and invariants are derived from the concepts of the language, such as Entity and Association, and are not declared one by one. Entity and Association are concepts of the language, not of the metamodel. | A modeler thinks in things and in the connections between them, and the concepts of the metamodel say what those mean. Keeping Entity and Association out of the metamodel keeps it small, and keeps the dropped Association concept dropped: there a connection is still a stream, and how many is still an invariant. |
 | The project has three parts, each in its own document: the metamodel, the DSL and the runtime. | They answer different questions and change for different reasons: what a model means, how a model is written, and what the system that runs it must guarantee. Kept in one document, a rule for the runtime reads like a concept of the model. |
+| A model is data that can be serialized as JSON, with no code, and it is parsed with Zod. | A model that is data can be stored, compared between versions, sent and written by an AI, and checking or explaining it is a reading of data. TypeScript as the notation was the earlier direction and was dropped: a model written as code cannot be serialized. |
 | KerML and SysML v2 are sources of ideas only. The metamodel does not conform to them, and the meta-metamodel (M3) is not defined. | Defining M3 would commit every future concept to another language's vocabulary. The MOF levels were removed for the same reason. |
 
 ## Changing the metamodel

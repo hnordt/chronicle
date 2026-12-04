@@ -4,6 +4,12 @@ The DSL is the language a model is written in. It is built on the [metamodel](me
 
 The language is not defined yet. This document says how it relates to the metamodel.
 
+## Notation
+
+A model is data that can be serialized as JSON. It holds no code: whatever a model states, a condition included, is stated as data.
+
+## Concepts of the language
+
 A model written in the language does not declare streams, projections, queries and invariants one by one. It declares concepts of the language, and those are derived from them.
 
 | Language concept | What it declares | What is derived from it |
@@ -22,4 +28,5 @@ What no concept of the language derives is declared directly, with the concepts 
 
 ## Open questions
 
+- How a model states a condition or a computation as data. Example: debits equal credits in every entry.
 - Whether events and commands are derived in the language or declared directly.
