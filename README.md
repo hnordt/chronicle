@@ -92,7 +92,8 @@ Here actor has nothing to do with the actor model of concurrent programming.
 An invariant is a statement that every transaction must leave true. It speaks of the State and of the events the transaction records.
 
 - It is declared once, on its own. It belongs to no command.
-- It is checked for every command, inside the transaction. If the command would leave it false, the command is rejected and nothing is recorded.
+- It is checked for every command, inside the transaction, including each command issued by a [reaction](#reaction). No command in a chain is decided against a State that breaks an invariant.
+- If a command would leave it false, the command is rejected and nothing is recorded.
 - It may read any part of the State, across any number of streams, and the events being recorded, including their actor.
 
 Because of the guarantee, nothing can change between the check and the recording of the events.
@@ -147,7 +148,9 @@ A reaction says: when this event happens, issue this command. It is how the syst
 - The command is decided like any other. It may be rejected.
 - It runs inside the transaction of the event that caused it. If that transaction fails, the reaction never happened.
 
-Example: when a period is closed, issue Open Period for the next one.
+Example: when an invoice is issued, issue Post Entry for the receivable.
+
+A reaction is for what follows from a fact, not for a part of the same fact. Events that must be true together come from one command. Example: Close Period produces Period Closed for one period and Period Opened for the next.
 
 A chain of reactions must end. No chain may lead back to the event that started it.
 
