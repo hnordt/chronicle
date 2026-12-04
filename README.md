@@ -33,8 +33,9 @@ Each level is the language of the level below it.
 | **Event** | A fact that happened. It never changes. |
 | **Invariant** | A rule that must always be true. |
 | **State** | What is true at a given point, derived from the events that happened up to that point. |
+| **Projection** | A definition of how a part of the State is derived from events. |
 
-How they connect: an Actor issues a Command about Entities, Values and Associations. Invariants judge it against the State. If it passes, an Event is born and the State changes.
+How they connect: an Actor issues a Command about Entities, Values and Associations. Invariants judge it against the State. If it passes, an Event is born, and Projections update the State.
 
 These are categories, not things. A domain supplies the things, and choosing a category for each one is a modeling decision.
 
@@ -97,6 +98,37 @@ The sentence itself only gives the second row. Whether a post must have exactly 
 
 Any rule about an association that is not a count of links is an invariant. Example: the same user cannot hold the same role twice at once.
 
+## Projection
+
+A projection is what projects the State. The State is the result, and a projection is the definition that produces one part of it from events.
+
+Every part of the State:
+
+- is defined by a projection;
+- is derived from events and from nothing else;
+- can be discarded and rebuilt from the events at any time.
+
+A projection exists because something needs it: an invariant that must check it, or a question someone asks. Example: whether a period is open or closed is a projection of the events that opened and closed it.
+
+### Aggregation
+
+An aggregation is a form of projection. It summarizes many entities or links into one value per group.
+
+An aggregation defines:
+
+- a **measure**: count, sum, minimum or maximum;
+- a **source**: the entities or links it reads;
+- a **grouping** (optional): what the measure is computed by;
+- a **filter** (optional): which entities or links are included.
+
+Examples:
+
+- **Users by city**: count of users, by city.
+- **Balance**: sum of posting amounts, by account.
+- **Trial balance**: sum of posting amounts, by account, for the entries in one period.
+
+Here aggregation means summarizing data. It is not the whole-and-part aggregation of UML or the aggregate of domain-driven design.
+
 ## Rules
 
 Rules come in three kinds.
@@ -107,7 +139,7 @@ Rules come in three kinds.
 | Restrictive | What may never be true | Debits must equal credits. A closed period takes no entry. |
 | Transformative | What happens when | When an entry is posted, account balances change. |
 
-Constitutive rules are part of the concept and are never optional. Restrictive rules are invariants. Transformative rules say how a command becomes events and how events change the state.
+Constitutive rules are part of the concept and are never optional. Restrictive rules are invariants. Transformative rules say how a command becomes events and how events change the state. The second part is what projections define.
 
 ## Modeling a domain
 
@@ -117,14 +149,14 @@ Answer these questions in order:
 2. **Who can want it?** The actors and commands.
 3. **What exists?** The values, entities and associations, with the multiplicity of each association.
 4. **What can never be true?** The invariants.
-5. **What must be known now?** The state.
+5. **What must be known now?** The state, and the projections and aggregations that produce it.
 
 A model is complete when:
 
 - every command produces an event or a rejection;
 - every event changes some state;
 - every invariant is checked in one defined place;
-- every piece of state is used by an invariant or a query.
+- every projection is used by an invariant or a query.
 
 ## Open questions
 
