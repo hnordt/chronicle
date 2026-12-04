@@ -10,8 +10,6 @@ The metamodel is the basis for a language (a DSL) for describing event-sourced b
 
 The language does not exist yet. Until it does, this repository holds only the metamodel, as text.
 
-[hnordt/qms](https://github.com/hnordt/qms) is a running system by the same owner, built under the same guarantee: every command runs in one SQLite transaction. Read it to see how a decision plays out in practice.
-
 ## Writing the README
 
 - No code. Only markdown, with simple definitions, tables and examples in plain sentences.
