@@ -12,134 +12,182 @@ A metamodel is the language a model is written in. It answers three questions:
 2. **Connections.** How may those elements be connected?
 3. **Rules.** Which extra conditions must a valid model satisfy?
 
-Each level is the language of the level below it.
+Every concept here is a known concept of event sourcing. A domain supplies the things, and choosing a concept for each one is a modeling decision.
 
-| Level | What it is | Example |
-| --- | --- | --- |
-| M0 | The running system | The Cash account, entry 4521 |
-| M1 | The model | Account, Entry, Post Entry |
-| M2 | The metamodel | Entity, Association, Event, Invariant |
-| M3 | The meta-metamodel | What every concept of the metamodel is made of |
+## The guarantee
+
+This metamodel assumes one thing about the system that runs a model:
+
+**Everything a command causes happens inside one synchronous transaction.** Reading the state, checking the invariants, recording the events and updating the projections either all happen or none of them does. Transactions run one at a time.
+
+Example: one SQLite database in WAL mode, with a single writer.
+
+Every definition below relies on this guarantee. A system that cannot give it needs a different metamodel.
 
 ## Concepts
 
 | Concept | Definition |
 | --- | --- |
-| **Value** | An object with no identity of its own. It is defined only by its characteristics. Example: an amount of money. |
-| **Entity** | An object with its own identity. It stays itself while it changes. Example: an account. |
-| **Association** | A connection between entities. It exists only between them and belongs to neither. Example: a role granted to a user. |
-| **Actor** | Something that acts in the system: a human, an AI or an automation. |
-| **Command** | An intention of an actor. It may be rejected. |
-| **Event** | A fact that happened. It never changes. |
-| **Invariant** | A rule that must always be true. |
-| **State** | What is true at a given point, derived from the events that happened up to that point. |
-| **Projection** | A definition of how a part of the State is derived from events. |
+| **Event** | A fact that happened. It never changes. Example: Entry Posted. |
+| **Log** | The ordered list of every event. Events are only ever added to its end. |
+| **Stream** | The events about one thing, in order. The thing is identified by its identity. Example: the events of the Cash account. |
+| **Command** | An intention of an actor. It is accepted or rejected. Example: Post Entry. |
+| **Actor** | Who issues a command: a human, an AI or an automation. |
+| **Invariant** | A rule that must always be true. Example: debits must equal credits. |
+| **State** | What is true at one position of the log, derived from the events up to that position. |
+| **Projection** | A definition of how a part of the State is derived from events. Example: the balance of each account. |
+| **Query** | A question asked of the State. Example: the trial balance of a period. |
+| **Reaction** | A rule that issues a command when an event happens. |
+| **Effect** | Something done outside the system because an event happened. Example: sending a statement by email. |
 
-How they connect: an Actor issues a Command about Entities, Values and Associations. Invariants judge it against the State. If it passes, an Event is born, and Projections update the State.
+How they connect: an Actor issues a Command. Invariants judge it against the State. If it passes, Events are added to the Log, and Projections update the State. Reactions answer those Events with more Commands. All of this is one transaction. After it, Queries read the new State, and Effects reach the outside.
 
-These are categories, not things. A domain supplies the things, and choosing a category for each one is a modeling decision.
+## Event
 
-## Association
+An event is the only thing the system stores as truth. Everything else can be rebuilt from events.
 
-An association is a thing of its own, not a property of one of its ends. A role granted to a user is not a list inside the user. It is a grant that exists between the user and the role.
+Every event:
 
-An **association** is the type, such as Grant. A **link** is one concrete connection, such as the grant of the editor role to Ana.
+- is named in the past tense;
+- belongs to exactly one stream;
+- has a position in the log, and no two events share one;
+- carries its data: values, and the identities of other streams it refers to;
+- records the actor and the two moments described under [Time](#time);
+- is never changed or removed.
 
-An association has two **ends**. For each end it must define:
+A mistake is corrected by a new event. Example: a wrong entry is not edited, it is reversed by another entry.
 
-- the **entity** at that end;
-- the **role** that entity plays in the association;
-- the **multiplicity** of that role.
+## Stream
 
-Every link:
+A stream is how a thing with identity exists in the model. An account is the events that opened it, renamed it and closed it.
 
-- has its own identity;
-- can begin only if both ends exist;
-- keeps its history after it ends;
-- never outlives one of its ends.
+- A stream begins with its first event.
+- An identity is given once and never reused.
+- A thing with no identity, such as an amount of money, is a value. It has no stream and lives only inside events.
 
-### Multiplicity
+## Command
 
-The multiplicity of a role says how many entities may play that role for one entity at the other end.
+A command is a request, named in the imperative. It carries its data and its actor.
 
-| Multiplicity | Meaning |
-| --- | --- |
-| 0..1 | At most one |
-| 1 | Exactly one |
-| 0..* | Any number |
-| 1..* | At least one |
+A command has exactly two outcomes:
 
-### Example: a user owns many posts
+- **Accepted:** it produces one or more events.
+- **Rejected:** it produces nothing, and says which invariant refused it.
 
-"A user owns many posts" is modeled as an association, Ownership, with a role and a multiplicity at each end.
+The same command against the same State always has the same outcome.
 
-| Entity | Role | Multiplicity | Reads as |
-| --- | --- | --- | --- |
-| User | owner | 1 | A post has exactly one owner. |
-| Post | post | 0..* | An owner has any number of posts. |
+## Invariant
 
-The sentence itself only gives the second row. Whether a post must have exactly one owner is a decision the model has to make, and the multiplicity of the owner role is where it is written down.
+An invariant is checked when a command is decided, against the State as it is at that moment.
 
-### More examples
+Because of the guarantee, an invariant may read any part of the State, across any number of streams. Nothing can change between the check and the recording of the events.
 
-**Grant**: a user holds many roles, and a role is held by many users.
+Examples:
 
-| Entity | Role | Multiplicity | Reads as |
-| --- | --- | --- | --- |
-| User | holder | 0..* | A role has any number of holders. |
-| Role | role | 0..* | A holder has any number of roles. |
+- Debits must equal credits, checked over the lines of one entry.
+- A closed period takes no entry, checked against the state of the period.
 
-**Entry in Period**: an entry is in exactly one period.
+## State and projection
 
-| Entity | Role | Multiplicity | Reads as |
-| --- | --- | --- | --- |
-| Entry | entry | 0..* | A period has any number of entries. |
-| Period | period | 1 | An entry has exactly one period. |
-
-Any rule about an association that is not a count of links is an invariant. Example: the same user cannot hold the same role twice at once.
-
-## Projection
-
-A projection is what projects the State. The State is the result, and a projection is the definition that produces one part of it from events.
+The State is the result. A projection is the definition that produces one part of it from events.
 
 Every part of the State:
 
 - is defined by a projection;
 - is derived from events and from nothing else;
-- can be discarded and rebuilt from the events at any time.
+- can be discarded and rebuilt from the log at any time.
 
-A projection exists because something needs it: an invariant that must check it, or a question someone asks. Example: whether a period is open or closed is a projection of the events that opened and closed it.
+Because of the guarantee, the State is never behind the log. An event and the change it causes to the State are recorded together.
+
+A projection exists because something needs it: an invariant that must check it, or a query that reads it.
 
 ### Aggregation
 
-An aggregation is a form of projection. It summarizes many entities or links into one value per group.
+An aggregation is a form of projection. It summarizes many streams into one value per group.
 
 An aggregation defines:
 
 - a **measure**: count, sum, minimum or maximum;
-- a **source**: the entities or links it reads;
+- a **source**: the events or the state it reads;
 - a **grouping** (optional): what the measure is computed by;
-- a **filter** (optional): which entities or links are included.
+- a **filter** (optional): what is included.
 
 Examples:
 
-- **Users by city**: count of users, by city.
 - **Balance**: sum of posting amounts, by account.
 - **Trial balance**: sum of posting amounts, by account, for the entries in one period.
 
-Here aggregation means summarizing data. It is not the whole-and-part aggregation of UML or the aggregate of domain-driven design.
+Here aggregation means summarizing data. It is not the aggregate of domain-driven design.
 
-## Rules
+## Query
 
-Rules come in three kinds.
+A query reads projections and nothing else. It changes nothing and can never be rejected by an invariant.
 
-| Kind | What it says | Example |
+A query sees the State as of one position of the log. It never sees half of a transaction.
+
+## Reaction
+
+A reaction says: when this event happens, issue this command. It is how the system acts without a human.
+
+- The actor of the command is the automation.
+- The command is decided like any other. It may be rejected.
+- It runs inside the transaction of the event that caused it. If that transaction fails, the reaction never happened.
+
+Example: when a period is closed, issue Open Period for the next one.
+
+A chain of reactions must end. No chain may lead back to the event that started it.
+
+## Effect
+
+An effect is the only concept that leaves the transaction, because the outside world cannot be rolled back.
+
+- An effect is requested by an event, so the request is part of the log.
+- It is carried out after the transaction ends.
+- It may fail, and it may be carried out more than once.
+- Its result comes back as a new command.
+
+Example: Statement Requested is the event. Sending the email is the effect. Record Statement Sent is the command that brings the result back.
+
+Rebuilding the State from the log carries out no effect.
+
+## Connections between things
+
+A connection between two things is not a concept of its own. It is a stream.
+
+A role granted to a user is not a list inside the user. It is a grant, with its own identity and its own events: Role Granted, then Role Revoked. Each event carries the identities of the user and of the role.
+
+- A connection belongs to neither of the things it connects.
+- It keeps its history after it ends.
+- How many connections a thing may have is an invariant. Example: a post has exactly one owner.
+- That both things exist when the connection begins is an invariant.
+
+## Time
+
+Every event has two moments.
+
+| Moment | Who gives it | May be in the past |
 | --- | --- | --- |
-| Constitutive | What a thing is | A link cannot exist without its two ends. |
-| Restrictive | What may never be true | Debits must equal credits. A closed period takes no entry. |
-| Transformative | What happens when | When an entry is posted, account balances change. |
+| **Occurred at** | The actor, as data of the command | Yes |
+| **Recorded at** | The system, inside the transaction | No |
 
-Constitutive rules are part of the concept and are never optional. Restrictive rules are invariants. Transformative rules say how a command becomes events and how events change the state. The second part is what projections define.
+Example: an entry dated December 31 and recorded on January 5.
+
+The actor never supplies the recorded moment, and never supplies who the actor is.
+
+A moment arriving is an event like any other. The clock is an actor that issues a command when a moment arrives, and reactions take it from there.
+
+## What the guarantee makes unnecessary
+
+These are known concepts of event sourcing that exist to handle work spread over several transactions. Under the guarantee they have no job to do.
+
+| Concept | Why it is not needed |
+| --- | --- |
+| Aggregate as a consistency boundary | The whole log is one boundary. An invariant may read anything. |
+| Eventual consistency | The State is never behind the log. |
+| Expected version and conflict retries | Transactions run one at a time. |
+| Saga and compensation | A chain of reactions commits whole or not at all. They remain only around effects. |
+| Idempotent projection handlers | An event is applied to the State exactly once, with its own recording. |
+| Snapshot | The State is already kept current. |
 
 ## Modeling a domain
 
@@ -147,24 +195,28 @@ Answer these questions in order:
 
 1. **What happens?** The events.
 2. **Who can want it?** The actors and commands.
-3. **What exists?** The values, entities and associations, with the multiplicity of each association.
+3. **What has identity?** The streams, including the connections between things.
 4. **What can never be true?** The invariants.
-5. **What must be known now?** The state, and the projections and aggregations that produce it.
+5. **What must be known now?** The projections, and the queries that read them.
+6. **What follows by itself?** The reactions, and the effects that reach the outside.
 
 A model is complete when:
 
-- every command produces an event or a rejection;
-- every event changes some state;
-- every invariant is checked in one defined place;
-- every projection is used by an invariant or a query.
+- every command produces events or a rejection;
+- every event changes some state, or requests an effect;
+- every invariant is checked by a command;
+- every projection is used by an invariant or a query;
+- every chain of reactions ends;
+- every effect brings its result back as a command.
 
 ## Open questions
 
-- Associations with more than two ends, such as entry, account and cost center.
-- Rules over a set of links, such as the lines of one entry balancing.
-- The date of a fact versus the date it was recorded.
-- What distinguishes a human, an AI and an automation as actors.
+- Whether a rejected command is recorded.
+- How an old event is read after the model changes.
+- Which of the two moments an invariant is judged against.
+- Who may issue a command and who may ask a query: invariants over the actor, or a concept of their own.
+- A fact that happened outside the system and cannot be rejected.
 
 ## Background
 
-The concepts draw on domain-driven design, event sourcing, UML and MOF, and the [itemis definition of a metamodel](https://www.itemis.com/en/glossary/metamodel/). The design was worked out in conversation with Claude, Anthropic's AI model.
+The concepts draw on event sourcing, CQRS, domain-driven design and the decider pattern, and on the [itemis definition of a metamodel](https://www.itemis.com/en/glossary/metamodel/). The design was worked out in conversation with Claude, Anthropic's AI model.
