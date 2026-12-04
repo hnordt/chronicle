@@ -84,7 +84,6 @@ An actor is whoever issues a command. Every command has exactly one, and its eve
 
 - The system says who the actor is. The command's data never does.
 - An invariant may refer to the actor. Example: only an accountant closes a period.
-- A reaction issues its command as the automation, and a moment arriving is a command of the clock.
 
 Here actor has nothing to do with the actor model of concurrent programming.
 
@@ -128,8 +127,6 @@ Examples:
 
 - **Balance**: sum of posting amounts, by account.
 - **Trial balance**: sum of posting amounts, by account, for the entries in one period.
-
-Here aggregation means summarizing data. It is not the aggregate of domain-driven design.
 
 ## Query
 
@@ -183,8 +180,6 @@ Every event has two moments.
 | **Recorded at** | The system, inside the transaction | No |
 
 Example: an entry dated December 31 and recorded on January 5.
-
-The actor never supplies the recorded moment, and never supplies who the actor is.
 
 A moment arriving is an event like any other. The clock is an actor that issues a command when a moment arrives, and reactions take it from there.
 
