@@ -2,22 +2,22 @@
 
 These rules hold for people and for agents. "The owner" is the owner of this repository. When a rule gets in the way, stop and ask the owner.
 
-[README.md](README.md) is the metamodel. This file says how to work on it and which decisions are settled.
+[README.md](README.md) introduces the three parts: [metamodel.md](metamodel.md), [dsl.md](dsl.md) and [runtime.md](runtime.md). This file says how to work on them and which decisions are settled.
 
 ## What this repository is for
 
-The metamodel is the basis for a language (a DSL) for describing event-sourced business domains. The language will be written in TypeScript, with TypeScript as its notation and its tests run with Bun. Accounting is the domain used to work it out.
+This repository defines three things: a metamodel for describing event-sourced business domains, a language (a DSL) built on it, and what the runtime must guarantee. The language will be written in TypeScript, with TypeScript as its notation and its tests run with Bun. Accounting is the domain used to work it out.
 
-The language does not exist yet. Until it does, this repository holds only the metamodel, as text. The README's [DSL](README.md#dsl) section says only how the language relates to the metamodel.
+The language does not exist yet. Until it does, this repository holds only text, and [dsl.md](dsl.md) says only how the language relates to the metamodel.
 
-## Writing the README
+## Writing the documents
 
 - No code. Only markdown, with simple definitions, tables and examples in plain sentences.
 - Every example comes from accounting, unless accounting has no case for it.
 - Write only what is true now. No history: git keeps it.
-- Reasons appear only in the tables under "Where this departs from event sourcing". Every other reason is in this file.
-- Say each thing in one place and link to it from the others.
-- The README stays a draft until the owner says otherwise.
+- Reasons appear only in the tables under "Where this departs from event sourcing", in metamodel.md. Every other reason is in this file.
+- Say each thing in one place and link to it from the others. What a concept means is said in metamodel.md, and runtime.md and dsl.md link to it.
+- Every document stays a draft until the owner says otherwise.
 
 ## Settled decisions
 
@@ -27,15 +27,16 @@ Do not reopen these as part of other work. Changing one is the purpose of its ow
 | --- | --- |
 | Everything a command causes happens in one synchronous transaction. | It is the owner's premise for the system, not an implementation choice. Do not propose aggregates as boundaries, sagas or eventual consistency. |
 | The metamodel is heavily inspired by event sourcing and departs from it openly. | Event sourcing is a way of storing facts, not a language for modeling a business, so being faithful to it would leave gaps or force names. |
-| A connection between things is a stream of its own, and how many is an invariant. | See [Concepts event sourcing does not have](README.md#concepts-event-sourcing-does-not-have). An Association concept with roles and multiplicities was tried and dropped for this simpler form. |
+| A connection between things is a stream of its own, and how many is an invariant. | See [Concepts event sourcing does not have](metamodel.md#concepts-event-sourcing-does-not-have). An Association concept with roles and multiplicities was tried and dropped for this simpler form. |
 | A connection is never a property of one of its ends, and never built by one constructor with many parameters. | The first creates a dependency between parent and child. The second reads like a function with many branches, which the metamodel exists to avoid. |
-| Actor is a concept, although event sourcing treats it as data attached to a command. | See [Concepts event sourcing does not have](README.md#concepts-event-sourcing-does-not-have). |
+| Actor is a concept, although event sourcing treats it as data attached to a command. | See [Concepts event sourcing does not have](metamodel.md#concepts-event-sourcing-does-not-have). |
 | Invariant is the only concept for a condition a valid model must keep. Rule, constraint, requirement and precondition are not concepts. An invariant is declared on its own, not as part of a command. | The guarantee removes the difference between an invariant and a precondition: an invariant may read the whole State and the events being recorded, so a condition on one command is a statement about what the log may contain. "Rule" stays a plain word, as in the definition of Reaction. A requirement is the business need behind an invariant and lives outside the model. |
 | Invariants are checked once, at the end of the transaction, not for every command of a chain of reactions. A false invariant rejects the whole chain, including the command that started it. | It is what "every transaction must leave true" says. An invariant over a fact and what follows from it can be declared, so removing a reaction fails a transaction instead of going unnoticed. Checking for every command was tried and dropped: it gave a rejection that pointed to one command, but such invariants could not be declared. Letting each invariant choose between the two was rejected: it splits Invariant in two and makes every modeler choose. |
 | Events that are one fact come from one command, and what follows from a fact is a reaction. | It is a matter of meaning, not of safety: both are recorded whole or not at all, and an invariant may cover both. Do not move a consequence into a command: the command grows and comes to know streams that are not its own. |
 | Authorization is a concept. It is checked only at the entry, for the command that starts a transaction and for every query, and never for a command issued by a reaction. What no authorization allows is refused. | An invariant cannot do this job: a query is never rejected by an invariant, and a condition on the actor would reject the commands of reactions, whose actor is the automation. A general Precondition concept was considered and rejected: its name invites conditions on the State, which reactions would then skip, and it brings back the choice between two concepts for every condition. Refusing by default means the clock must be authorized too. |
 | An event has one moment of its own: when it was recorded, given by the system. When a fact happened is data of the event, declared only by the events that need it and named as the domain names it. | For most events the two coincide, so a second moment on every event is noise, or a copy of the recording moment that claims knowledge nobody gave. Accounting often needs several dates for one fact, such as document, accrual and settlement, and one general "occurred at" cannot hold them. Under the guarantee there is no delay between a command and its recording to account for. The recording moment stays on every event because audit needs it and nobody may choose it. |
 | In the language, streams, projections, queries and invariants are derived from the concepts of the language, such as Entity and Association, and are not declared one by one. Entity and Association are concepts of the language, not of the metamodel. | A modeler thinks in things and in the connections between them, and the concepts of the metamodel say what those mean. Keeping Entity and Association out of the metamodel keeps it small, and keeps the dropped Association concept dropped: there a connection is still a stream, and how many is still an invariant. |
+| The project has three parts, each in its own document: the metamodel, the DSL and the runtime. | They answer different questions and change for different reasons: what a model means, how a model is written, and what the system that runs it must guarantee. Kept in one document, a rule for the runtime reads like a concept of the model. |
 | KerML and SysML v2 are sources of ideas only. The metamodel does not conform to them, and the meta-metamodel (M3) is not defined. | Defining M3 would commit every future concept to another language's vocabulary. The MOF levels were removed for the same reason. |
 
 ## Changing the metamodel
