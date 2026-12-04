@@ -35,6 +35,7 @@ Every definition below relies on this guarantee. A system that cannot give it ne
 | **Stream** | The events about one thing, in order. The thing is identified by its identity. Example: the events of the Cash account. |
 | **Command** | An intention of an actor. It is accepted or rejected. Example: Post Entry. |
 | **Actor** | Who issues a command: a human, an AI, an automation or the clock. |
+| **Authorization** | A statement of which actors may issue a command or ask a query. Example: only an accountant may issue Close Period. |
 | **Invariant** | A statement that every transaction must leave true. Example: debits equal credits in every entry. |
 | **State** | What is true at one position of the log, derived from the events up to that position. |
 | **Projection** | A definition of how a part of the State is derived from events. Example: the balance of each account. |
@@ -42,7 +43,7 @@ Every definition below relies on this guarantee. A system that cannot give it ne
 | **Reaction** | A rule that issues a command when an event happens. |
 | **Effect** | Something done outside the system because an event happened. Example: sending a statement by email. |
 
-How they connect: an Actor issues a Command. It produces Events, and Projections update the State. Reactions answer those Events with more Commands. Invariants then judge the result: if one is false, nothing is recorded, and otherwise the Events are added to the Log. All of this is one transaction. After it, Queries read the new State, and Effects reach the outside.
+How they connect: an Actor issues a Command, and an Authorization says whether that actor may. The Command produces Events, and Projections update the State. Reactions answer those Events with more Commands. Invariants then judge the result: if one is false, nothing is recorded, and otherwise the Events are added to the Log. All of this is one transaction. After it, Queries read the new State, each allowed by an Authorization, and Effects reach the outside.
 
 ## Event
 
@@ -74,7 +75,7 @@ A command is a request, named in the imperative. It carries its data and its act
 A command has exactly two outcomes:
 
 - **Accepted:** it produces one or more events.
-- **Rejected:** it produces nothing, and says which invariant refused it.
+- **Rejected:** it produces nothing, and says what refused it: an [authorization](#authorization) or an [invariant](#invariant).
 
 The same command against the same State always has the same outcome.
 
@@ -83,9 +84,26 @@ The same command against the same State always has the same outcome.
 An actor is whoever issues a command. Every command has exactly one, and its events record it.
 
 - The system says who the actor is. The command's data never does.
-- An invariant may refer to the actor. Example: only an accountant closes a period.
+- An [authorization](#authorization) says what an actor may ask for.
+- An [invariant](#invariant) may refer to the actor an event records.
 
 Here actor has nothing to do with the actor model of concurrent programming.
+
+## Authorization
+
+An authorization says which actors may issue a command or ask a query.
+
+- It is checked once, at the entry: for the command that starts a transaction, and for every query.
+- It reads the actor and the State.
+- A command issued by a [reaction](#reaction) is not checked. There the system acts, and nobody asks.
+- A command or a query that no authorization allows is refused.
+
+Examples:
+
+- Only an accountant may issue Close Period.
+- Only an accountant or an auditor may ask for the trial balance.
+
+An authorization speaks only of who asks. A condition on what the log may contain is an [invariant](#invariant).
 
 ## Invariant
 
@@ -105,7 +123,7 @@ Examples:
 - Debits equal credits in every entry.
 - No entry is recorded in a period after that period was closed.
 - Every issued invoice has an entry for its receivable.
-- A period is closed only by an accountant.
+- An entry is approved by an actor other than the one who posted it.
 
 ## State and projection
 
@@ -139,7 +157,7 @@ Examples:
 
 ## Query
 
-A query reads projections and nothing else. It changes nothing and can never be rejected by an invariant.
+A query reads projections and nothing else. It changes nothing and can never be rejected by an invariant. It may be refused by an [authorization](#authorization).
 
 A query sees the State as of one position of the log. It never sees half of a transaction.
 
@@ -148,6 +166,7 @@ A query sees the State as of one position of the log. It never sees half of a tr
 A reaction says: when this event happens, issue this command. It is how the system acts without a human.
 
 - The actor of the command is the automation.
+- The command is checked by no [authorization](#authorization).
 - Its events are judged with the rest of the transaction. If an invariant is false at the end, the whole chain is rejected, including the command that started it.
 - It runs inside the transaction of the event that caused it. If that transaction fails, the reaction never happened.
 
@@ -204,7 +223,8 @@ A moment arriving is an event like any other. The clock is an actor that issues 
 
 | Here | In event sourcing | Why it is a concept here |
 | --- | --- | --- |
-| Actor | Data attached to a command or an event, such as a user id | Invariants and reactions refer to who acts, and a human, an AI, an automation and the clock all act. |
+| Actor | Data attached to a command or an event, such as a user id | Authorizations, invariants and reactions refer to who acts, and a human, an AI, an automation and the clock all act. |
+| Authorization | Left to the application around the model | Who may ask is part of the business. It also covers queries, which no invariant can reject, and it is checked only at the entry. |
 | Query | Comes from CQRS, which usually goes along with event sourcing | It is the reading side of the model, as Command is the writing side. |
 | The two moments of an event | Usually one timestamp | Accounting dates a fact apart from when it was recorded. |
 | A connection as a stream | Left to each model | A connection must belong to neither of the things it connects. |
@@ -237,7 +257,7 @@ Event sourcing usually assumes work spread over several transactions. These conc
 Answer these questions in order:
 
 1. **What happens?** The events.
-2. **Who can want it?** The actors and commands.
+2. **Who can want it?** The actors, the commands and the authorizations.
 3. **What has identity?** The streams, including the connections between things.
 4. **What can never be true?** The invariants.
 5. **What must be known now?** The projections, and the queries that read them.
@@ -247,6 +267,7 @@ A model is complete when:
 
 - every command produces events or a rejection;
 - every event changes some state, or requests an effect;
+- every command that starts a transaction, and every query, is allowed by at least one authorization;
 - every invariant can be broken by at least one command;
 - every projection is used by an invariant or a query;
 - every chain of reactions ends;
@@ -257,7 +278,6 @@ A model is complete when:
 - Whether a rejected command is recorded.
 - How an old event is read after the model changes.
 - Which of the two moments an invariant is judged against.
-- Who may issue a command and who may ask a query: invariants over the actor, or a concept of their own.
 - A fact that happened outside the system and cannot be rejected.
 
 ## Background
