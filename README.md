@@ -28,7 +28,7 @@ Each level is the language of the level below it.
 | **Value** | An object with no identity of its own. It is defined only by its characteristics. Example: an amount of money. |
 | **Entity** | An object with its own identity. It stays itself while it changes. Example: an account. |
 | **Association** | A connection between entities. It exists only between them and belongs to neither. Example: a role granted to a user. |
-| **Actor** | Something that acts in the system: a human, an AI or an automation. |
+| **Actor** | The role an entity plays when it issues a command. The entity may be a human, an AI or an automation. |
 | **Command** | An intention of an actor. It may be rejected. |
 | **Event** | A fact that happened. It never changes. |
 | **Invariant** | A rule that must always be true. |
@@ -45,7 +45,7 @@ An association is a thing of its own, not a property of one of its ends. A role 
 
 An **association** is the type, such as Grant. A **link** is one concrete connection, such as the grant of the editor role to Ana.
 
-An association has two **ends**. For each end it must define:
+An association has two or more **ends**. For each end it must define:
 
 - the **entity** at that end;
 - the **role** that entity plays in the association;
@@ -54,13 +54,14 @@ An association has two **ends**. For each end it must define:
 Every link:
 
 - has its own identity;
-- can begin only if both ends exist;
+- has exactly one entity at each end;
+- can begin only if all its ends exist;
 - keeps its history after it ends;
 - never outlives one of its ends.
 
 ### Multiplicity
 
-The multiplicity of a role says how many entities may play that role for one entity at the other end.
+The multiplicity of a role says how many entities may play that role for one entity at the other end. With more than two ends, it is for one combination of entities at all the other ends.
 
 | Multiplicity | Meaning |
 | --- | --- |
@@ -98,6 +99,20 @@ The sentence itself only gives the second row. Whether a post must have exactly 
 
 Any rule about an association that is not a count of links is an invariant. Example: the same user cannot hold the same role twice at once.
 
+### More than two ends
+
+**Posting**: an entry posts an amount to an account for a cost center.
+
+| Entity | Role | Multiplicity | Reads as |
+| --- | --- | --- | --- |
+| Entry | entry | 0..* | An account and a cost center appear together in any number of entries. |
+| Account | account | 0..* | An entry posts to any number of accounts for one cost center. |
+| Cost Center | cost center | 0..* | An entry posts to one account for any number of cost centers. |
+
+With more than two ends, a multiplicity is read for a combination that may have no link at all, so its lower bound is almost always 0. A minimum, such as an entry having at least two postings, is an invariant.
+
+An end cannot be optional, because every link has an entity at each end. A posting with no cost center is a link of a different association, one with two ends.
+
 ## Projection
 
 A projection is what projects the State. The State is the result, and a projection is the definition that produces one part of it from events.
@@ -129,17 +144,48 @@ Examples:
 
 Here aggregation means summarizing data. It is not the whole-and-part aggregation of UML or the aggregate of domain-driven design.
 
+## The two dates of a fact
+
+Every event has two moments.
+
+| Moment | Who gives it | May be in the past |
+| --- | --- | --- |
+| **Occurred at** | The actor, as part of the event | Yes |
+| **Recorded at** | The log, never the actor | No |
+
+Example: an entry dated December 31 and recorded on January 5.
+
+A question about the State must say which moment it means. "The balance on December 31" and "the balance as known on December 31" are different projections.
+
 ## Rules
 
 Rules come in three kinds.
 
 | Kind | What it says | Example |
 | --- | --- | --- |
-| Constitutive | What a thing is | A link cannot exist without its two ends. |
+| Constitutive | What a thing is | A link cannot exist without its ends. |
 | Restrictive | What may never be true | Debits must equal credits. A closed period takes no entry. |
 | Transformative | What happens when | When an entry is posted, account balances change. |
 
 Constitutive rules are part of the concept and are never optional. Restrictive rules are invariants. Transformative rules say how a command becomes events and how events change the state. The second part is what projections define.
+
+### Rules over a set of links
+
+An invariant may compare aggregations. It defines:
+
+- a **scope**: the entity it is checked for;
+- one or two **aggregations** over the links of that entity;
+- a **comparison**: equal, at most or at least.
+
+Example: for each entry, the sum of its debit postings equals the sum of its credit postings.
+
+Such an invariant adds no new way of computing. It reads aggregations the model already defines.
+
+## Actor
+
+Actor is a role an entity plays in a command. It is not a kind of entity.
+
+A human, an AI and an automation are entities, and any of them can be the actor of a command. What each one may do is written as invariants, the same as any other rule.
 
 ## Modeling a domain
 
@@ -160,11 +206,12 @@ A model is complete when:
 
 ## Open questions
 
-- Associations with more than two ends, such as entry, account and cost center.
-- Rules over a set of links, such as the lines of one entry balancing.
-- The date of a fact versus the date it was recorded.
-- What distinguishes a human, an AI and an automation as actors.
+- Which of the two moments of a fact an invariant is judged against.
+- Whether the life cycle of an entity, its states and the transitions between them, is a concept of its own or a projection with invariants.
+- What starts a command no human issues: a moment, an event or a condition becoming true.
+- Whether an association may specialize another, narrowing its ends or multiplicities.
+- What the meta-metamodel (M3) is. It stays undefined until a second metamodel or a tool needs it.
 
 ## Background
 
-The concepts draw on domain-driven design, event sourcing, UML and MOF, and the [itemis definition of a metamodel](https://www.itemis.com/en/glossary/metamodel/). The design was worked out in conversation with Claude, Anthropic's AI model.
+The concepts draw on domain-driven design, event sourcing, UML and MOF, the Kernel Modeling Language (KerML) and SysML v2, and the [itemis definition of a metamodel](https://www.itemis.com/en/glossary/metamodel/). KerML and SysML v2 are sources of ideas, and this metamodel does not aim to conform to them. The design was worked out in conversation with Claude, Anthropic's AI model.
