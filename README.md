@@ -12,7 +12,9 @@ A metamodel is the language a model is written in. It answers three questions:
 2. **Connections.** How may those elements be connected?
 3. **Rules.** Which extra conditions must a valid model satisfy?
 
-Every concept here is a known concept of event sourcing. A domain supplies the things, and choosing a concept for each one is a modeling decision.
+This metamodel is heavily inspired by event sourcing. It is not a faithful description of it: it departs from it in some points and in some names. Every departure is listed under [Where this departs from event sourcing](#where-this-departs-from-event-sourcing).
+
+A domain supplies the things, and choosing a concept for each one is a modeling decision.
 
 ## The guarantee
 
@@ -32,7 +34,7 @@ Every definition below relies on this guarantee. A system that cannot give it ne
 | **Log** | The ordered list of every event. Events are only ever added to its end. |
 | **Stream** | The events about one thing, in order. The thing is identified by its identity. Example: the events of the Cash account. |
 | **Command** | An intention of an actor. It is accepted or rejected. Example: Post Entry. |
-| **Actor** | Who issues a command: a human, an AI or an automation. |
+| **Actor** | Who issues a command: a human, an AI, an automation or the clock. |
 | **Invariant** | A rule that must always be true. Example: debits must equal credits. |
 | **State** | What is true at one position of the log, derived from the events up to that position. |
 | **Projection** | A definition of how a part of the State is derived from events. Example: the balance of each account. |
@@ -75,6 +77,16 @@ A command has exactly two outcomes:
 - **Rejected:** it produces nothing, and says which invariant refused it.
 
 The same command against the same State always has the same outcome.
+
+## Actor
+
+An actor is whoever issues a command. Every command has exactly one, and its events record it.
+
+- The system says who the actor is. The command's data never does.
+- An invariant may refer to the actor. Example: only an accountant closes a period.
+- A reaction issues its command as the automation, and a moment arriving is a command of the clock.
+
+Here actor has nothing to do with the actor model of concurrent programming.
 
 ## Invariant
 
@@ -176,9 +188,30 @@ The actor never supplies the recorded moment, and never supplies who the actor i
 
 A moment arriving is an event like any other. The clock is an actor that issues a command when a moment arrives, and reactions take it from there.
 
-## What the guarantee makes unnecessary
+## Where this departs from event sourcing
 
-These are known concepts of event sourcing that exist to handle work spread over several transactions. Under the guarantee they have no job to do.
+### Concepts event sourcing does not have
+
+| Here | In event sourcing | Why it is a concept here |
+| --- | --- | --- |
+| Actor | Data attached to a command or an event, such as a user id | Invariants and reactions refer to who acts, and a human, an AI, an automation and the clock all act. |
+| Query | Comes from CQRS, which usually goes along with event sourcing | It is the reading side of the model, as Command is the writing side. |
+| The two moments of an event | Usually one timestamp | Accounting dates a fact apart from when it was recorded. |
+| A connection as a stream | Left to each model | A connection must belong to neither of the things it connects. |
+
+### Names that differ
+
+| Here | Usual name | Why the name here |
+| --- | --- | --- |
+| Log | Event store | It names the ordered list, not the software that keeps it. |
+| Stream, for a thing with identity | Aggregate or entity | Aggregate also means a consistency boundary, which the guarantee removes. |
+| Reaction | Policy, process manager or saga | It says what it does: an event is answered with a command. |
+| Effect | Side effect, usually handled with an outbox | It names the act, not the mechanism. |
+| Aggregation | No fixed name | It means summarizing data. It is not an aggregate. |
+
+### What the guarantee makes unnecessary
+
+Event sourcing usually assumes work spread over several transactions. These concepts exist to handle that, and under the guarantee they have no job to do.
 
 | Concept | Why it is not needed |
 | --- | --- |
@@ -219,4 +252,4 @@ A model is complete when:
 
 ## Background
 
-The concepts draw on event sourcing, CQRS, domain-driven design and the decider pattern, and on the [itemis definition of a metamodel](https://www.itemis.com/en/glossary/metamodel/). The design was worked out in conversation with Claude, Anthropic's AI model.
+The concepts draw on event sourcing, CQRS, domain-driven design, event storming and the decider pattern, and on the [itemis definition of a metamodel](https://www.itemis.com/en/glossary/metamodel/). The design was worked out in conversation with Claude, Anthropic's AI model.
