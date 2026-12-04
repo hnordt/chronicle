@@ -35,7 +35,7 @@ Every definition below relies on this guarantee. A system that cannot give it ne
 | **Stream** | The events about one thing, in order. The thing is identified by its identity. Example: the events of the Cash account. |
 | **Command** | An intention of an actor. It is accepted or rejected. Example: Post Entry. |
 | **Actor** | Who issues a command: a human, an AI, an automation or the clock. |
-| **Invariant** | A rule that must always be true. Example: debits must equal credits. |
+| **Invariant** | A statement that every transaction must leave true. Example: debits equal credits in every entry. |
 | **State** | What is true at one position of the log, derived from the events up to that position. |
 | **Projection** | A definition of how a part of the State is derived from events. Example: the balance of each account. |
 | **Query** | A question asked of the State. Example: the trial balance of a period. |
@@ -89,14 +89,19 @@ Here actor has nothing to do with the actor model of concurrent programming.
 
 ## Invariant
 
-An invariant is checked when a command is decided, against the State as it is at that moment.
+An invariant is a statement that every transaction must leave true. It speaks of the State and of the events the transaction records.
 
-Because of the guarantee, an invariant may read any part of the State, across any number of streams. Nothing can change between the check and the recording of the events.
+- It is declared once, on its own. It belongs to no command.
+- It is checked for every command, inside the transaction. If the command would leave it false, the command is rejected and nothing is recorded.
+- It may read any part of the State, across any number of streams, and the events being recorded, including their actor.
+
+Because of the guarantee, nothing can change between the check and the recording of the events.
 
 Examples:
 
-- Debits must equal credits, checked over the lines of one entry.
-- A closed period takes no entry, checked against the state of the period.
+- Debits equal credits in every entry.
+- No entry is recorded in a period after that period was closed.
+- A period is closed only by an accountant.
 
 ## State and projection
 
@@ -232,7 +237,7 @@ A model is complete when:
 
 - every command produces events or a rejection;
 - every event changes some state, or requests an effect;
-- every invariant is checked by a command;
+- every invariant can be broken by at least one command;
 - every projection is used by an invariant or a query;
 - every chain of reactions ends;
 - every effect brings its result back as a command.
