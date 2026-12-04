@@ -121,7 +121,7 @@ Because of the guarantee, nothing can change between the check and the recording
 Examples:
 
 - Debits equal credits in every entry.
-- No entry is recorded in a period after that period was closed.
+- No entry is dated in a closed period.
 - Every issued invoice has an entry for its receivable.
 - An entry is approved by an actor other than the one who posted it.
 
