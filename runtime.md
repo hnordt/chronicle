@@ -28,3 +28,7 @@ Each item is defined in the metamodel, at the link.
 | Runs reactions inside the transaction of the event that caused them. | [Reaction](metamodel.md#reaction) |
 | Carries out effects after the transaction ends, and never while rebuilding the State. | [Effect](metamodel.md#effect) |
 | Acts as the clock: issues a command when a moment arrives. | [Time](metamodel.md#time) |
+
+## Open questions
+
+- Whether a rejected command is recorded.

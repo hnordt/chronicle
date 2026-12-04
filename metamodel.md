@@ -263,6 +263,5 @@ A model is complete when:
 
 ## Open questions
 
-- Whether a rejected command is recorded.
 - How an old event is read after the model changes.
 - A fact that happened outside the system and cannot be rejected.
