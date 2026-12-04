@@ -28,6 +28,10 @@ A model is written in the DSL, means what the metamodel says, and holds only on 
 
 The derived model is the boundary between the two parts: the DSL ends at it and the runtime begins at it.
 
+## Research
+
+Ideas still under study are kept apart, in [research](research/). The first is [testing](research/testing.md).
+
 ## Background
 
 The concepts draw on event sourcing, CQRS, domain-driven design, event storming and the decider pattern, and on the [itemis definition of a metamodel](https://www.itemis.com/en/glossary/metamodel/). The design was worked out in conversation with Claude, Anthropic's AI model.

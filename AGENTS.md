@@ -10,6 +10,10 @@ This repository is Chronicle. It defines three things: a metamodel for describin
 
 The language does not exist yet. Until it does, this repository holds only text, and [dsl.md](dsl.md) says only how the language relates to the metamodel.
 
+## Research
+
+[research/](research/) holds ideas under study, one note per idea. Nothing in a note is part of the metamodel, the DSL or the runtime until it is moved into one of them, and a note may give reasons. The other rules for writing the documents hold there too.
+
 ## Writing the documents
 
 - No code. Only markdown, with simple definitions, tables and examples in plain sentences.
