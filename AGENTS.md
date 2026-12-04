@@ -8,7 +8,7 @@ These rules hold for people and for agents. "The owner" is the owner of this rep
 
 The metamodel is the basis for a language (a DSL) for describing event-sourced business domains. The language will be written in TypeScript, with TypeScript as its notation and its tests run with Bun. Accounting is the domain used to work it out.
 
-The language does not exist yet. Until it does, this repository holds only the metamodel, as text.
+The language does not exist yet. Until it does, this repository holds only the metamodel, as text. The README's [DSL](README.md#dsl) section says only how the language relates to the metamodel.
 
 ## Writing the README
 
@@ -35,6 +35,7 @@ Do not reopen these as part of other work. Changing one is the purpose of its ow
 | Events that are one fact come from one command, and what follows from a fact is a reaction. | It is a matter of meaning, not of safety: both are recorded whole or not at all, and an invariant may cover both. Do not move a consequence into a command: the command grows and comes to know streams that are not its own. |
 | Authorization is a concept. It is checked only at the entry, for the command that starts a transaction and for every query, and never for a command issued by a reaction. What no authorization allows is refused. | An invariant cannot do this job: a query is never rejected by an invariant, and a condition on the actor would reject the commands of reactions, whose actor is the automation. A general Precondition concept was considered and rejected: its name invites conditions on the State, which reactions would then skip, and it brings back the choice between two concepts for every condition. Refusing by default means the clock must be authorized too. |
 | An event has one moment of its own: when it was recorded, given by the system. When a fact happened is data of the event, declared only by the events that need it and named as the domain names it. | For most events the two coincide, so a second moment on every event is noise, or a copy of the recording moment that claims knowledge nobody gave. Accounting often needs several dates for one fact, such as document, accrual and settlement, and one general "occurred at" cannot hold them. Under the guarantee there is no delay between a command and its recording to account for. The recording moment stays on every event because audit needs it and nobody may choose it. |
+| In the language, streams, projections, queries and invariants are derived from the concepts of the language, such as Entity and Association, and are not declared one by one. Entity and Association are concepts of the language, not of the metamodel. | A modeler thinks in things and in the connections between them, and the concepts of the metamodel say what those mean. Keeping Entity and Association out of the metamodel keeps it small, and keeps the dropped Association concept dropped: there a connection is still a stream, and how many is still an invariant. |
 | KerML and SysML v2 are sources of ideas only. The metamodel does not conform to them, and the meta-metamodel (M3) is not defined. | Defining M3 would commit every future concept to another language's vocabulary. The MOF levels were removed for the same reason. |
 
 ## Changing the metamodel

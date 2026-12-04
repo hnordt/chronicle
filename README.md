@@ -271,11 +271,32 @@ A model is complete when:
 - every chain of reactions ends;
 - every effect brings its result back as a command.
 
+## DSL
+
+The language built on this metamodel is not defined yet. This section says how it relates to the metamodel.
+
+A model written in the language does not declare streams, projections, queries and invariants one by one. It declares concepts of the language, and those are derived from them.
+
+| Language concept | What it declares | What is derived from it |
+| --- | --- | --- |
+| **Entity** | A thing with identity, and its structure | Its stream, the projection of its current state, the queries that read it and the invariants its structure states |
+| **Association** | A connection between entities | The stream of the connection, and the invariants for the existence of both ends and for how many |
+
+Examples:
+
+- Account is an entity with a code and a name. From it come the stream of each account, the projection of the accounts as they are now, the query that reads an account and the invariant that every account has a code.
+- "An account has at most one parent account" is an association. From it come a stream for each such connection, as described under [Connections between things](#connections-between-things), and the invariants that both accounts exist and that an account has at most one parent.
+
+Entity and Association are concepts of the language, not of the metamodel. What they mean is given entirely by what is derived from them.
+
+What no concept of the language derives is declared directly, with the concepts of the metamodel. Example: the invariant that debits equal credits in every entry.
+
 ## Open questions
 
 - Whether a rejected command is recorded.
 - How an old event is read after the model changes.
 - A fact that happened outside the system and cannot be rejected.
+- Whether events and commands are derived in the language or declared directly.
 
 ## Background
 
