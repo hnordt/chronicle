@@ -26,6 +26,33 @@ Entity and Association are concepts of the language, not of the metamodel. What 
 
 What no concept of the language derives is declared directly, with the concepts of the metamodel. Example: the invariant that debits equal credits in every entry.
 
+## From a model to the derived model
+
+A model goes through three stages before it runs. The [README](README.md#from-a-model-to-a-running-system) shows them next to the stages of the runtime.
+
+### Parse
+
+The model is parsed against the schema of the language, which is written with Zod. Parsing answers one question: does this data have the form of a model? What fails is refused, with the place that failed.
+
+### Derive
+
+Every declaration is derived into the concepts of the metamodel. The result is the derived model, the intermediate representation (IR) of the model. It is data too, and it is complete before anything runs.
+
+The derived model is where the language ends. The [runtime](runtime.md) runs it and never sees Entity or Association.
+
+### Check
+
+The derived model is checked before it runs. Check answers what parsing cannot:
+
+- Every reference points to something declared. Example: an association names entities that exist.
+- Every condition under [Modeling a domain](metamodel.md#modeling-a-domain) holds.
+
+A model that fails check never runs.
+
+### Explain
+
+Everything derived can be traced back to the declaration it came from. Example: the invariant that an account has at most one parent is explained by the association between accounts.
+
 ## Open questions
 
 - How a model states a condition or a computation as data. Example: debits equal credits in every entry.

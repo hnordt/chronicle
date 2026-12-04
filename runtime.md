@@ -1,6 +1,6 @@
 # Runtime
 
-The runtime is the system that runs a model. This document says what it must guarantee. It is one of the three parts described in the [README](README.md).
+The runtime is the system that runs a model. It runs the [derived model](dsl.md#derive), not the model as it was written. This document says what it must guarantee. It is one of the three parts described in the [README](README.md).
 
 ## The guarantee
 
@@ -28,6 +28,16 @@ Each item is defined in the metamodel, at the link.
 | Runs reactions inside the transaction of the event that caused them. | [Reaction](metamodel.md#reaction) |
 | Carries out effects after the transaction ends, and never while rebuilding the State. | [Effect](metamodel.md#effect) |
 | Acts as the clock: issues a command when a moment arrives. | [Time](metamodel.md#time) |
+
+## Plan
+
+The runtime can say what a command would cause without recording anything: the events, the reactions that would answer them and what each invariant would judge. It is the same transaction, not committed. No effect is carried out.
+
+Because the same command against the same State always has the same outcome, as said under [Command](metamodel.md#command), a plan is what will happen if the State does not change first.
+
+## Explain
+
+The runtime can explain every outcome. A rejected command says what refused it, as said under [Command](metamodel.md#command). An accepted command says which reactions answered it and which invariants were checked.
 
 ## Open questions
 
