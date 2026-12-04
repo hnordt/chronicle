@@ -12,7 +12,6 @@ The language does not exist yet. Until it does, this repository holds only the m
 
 ## Writing the README
 
-- Everything in this repository is in English.
 - No code. Only markdown, with simple definitions, tables and examples in plain sentences.
 - Every example comes from accounting, unless accounting has no case for it.
 - Write only what is true now. No history and no reasons: git keeps the history, and the reasons are in this file.
